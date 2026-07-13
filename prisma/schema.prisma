@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Produto {
+  id          Int      @id @default(autoincrement())
+  nome        String
+  descricao   String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt      @map("updated_at")
+
+  tags        Tag[]
+
+  @@map("produtos")
+}
+
+model Tag {
+  id                String     @id // TID da tag RFID do pallet
+  produtoId         Int        @map("produto_id")
+  produto           Produto    @relation(fields: [produtoId], references: [id])
+  lote              String     // até 11 dígitos, guardado como string
+  quantidade        Int        // qtd de unidades do produto nesse pallet
+  dataFabricacao    DateTime   @map("data_fabricacao")
+  validade          DateTime
+  dataEntrada       DateTime   @default(now()) @map("data_entrada")
+  dataSaida         DateTime?  @map("data_saida") // null = pallet ainda em estoque
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt      @map("updated_at")
+
+  @@index([produtoId])
+  @@index([lote])
+  @@index([dataSaida])
+  @@map("tags")
+}
